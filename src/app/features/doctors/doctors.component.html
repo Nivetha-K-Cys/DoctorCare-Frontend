@@ -1,0 +1,245 @@
+<p *ngIf="busy">Loading...</p>
+
+<p class="error" *ngIf="error">
+  {{ error }}
+</p>
+
+<p class="success" *ngIf="notice">
+  {{ notice }}
+</p>
+
+<section class="panel">
+
+  <h2>{{ editDoctor ? 'Edit' : 'Add' }} doctor</h2>
+
+  <form #doctorForm="ngForm" (ngSubmit)="saveDoctor()">
+
+    <!-- Doctor Name -->
+    <label>
+      Full name
+      <input
+        type="text"
+        name="fullName"
+        [(ngModel)]="doctor.fullName"
+        placeholder="Enter doctor name"
+        required
+      >
+    </label>
+
+    <!-- Email -->
+    <label>
+      Email
+      <input
+        type="email"
+        name="email"
+        [(ngModel)]="doctor.email"
+        placeholder="Enter email"
+        email
+        required
+      >
+    </label>
+
+    <!-- Phone Number -->
+    <label>
+      Phone number
+      <input
+        type="tel"
+        name="phone"
+        [(ngModel)]="doctor.phone"
+        placeholder="Enter phone number"
+      >
+    </label>
+
+    <!-- Qualification -->
+    <label>
+      Qualification
+      <input
+        type="text"
+        name="qualification"
+        [(ngModel)]="doctor.qualification"
+        placeholder="Example: MBBS"
+        required
+      >
+    </label>
+
+    <!-- Experience Years -->
+    <label>
+      Experience years
+      <input
+        type="number"
+        name="experienceYears"
+        [(ngModel)]="doctor.experienceYears"
+        #experience="ngModel"
+        placeholder="Example: 5"
+        min="0"
+        max="70"
+        step="1"
+        required
+      >
+
+      <small
+        class="error"
+        *ngIf="experience.invalid && experience.touched"
+      >
+        Enter experience between 0 and 70 years.
+      </small>
+    </label>
+
+    <!-- Consultation Fee -->
+    <label>
+      Consultation fee
+      <input
+        type="number"
+        name="consultationFee"
+        [(ngModel)]="doctor.consultationFee"
+        placeholder="Example: 500"
+        min="0"
+        max="100000"
+        required
+      >
+    </label>
+
+    <!-- Specialty -->
+    <label>
+      Specialty
+
+      <select
+        name="specialty"
+        [(ngModel)]="doctor.specialtyId"
+        required
+      >
+
+        <option [ngValue]="0" disabled>
+          Select specialty
+        </option>
+
+        <option
+          *ngFor="let s of specialties"
+          [ngValue]="s.id"
+        >
+          {{ s.name }}
+        </option>
+
+      </select>
+
+      <small
+        class="error"
+        *ngIf="specialties.length === 0"
+      >
+        Please add a specialty first.
+      </small>
+
+    </label>
+
+    <!-- Save Doctor -->
+    <button
+      type="submit"
+      [disabled]="busy || doctorForm.invalid || !doctor.specialtyId || specialties.length === 0"
+    >
+      {{ editDoctor ? 'Update doctor' : 'Save doctor' }}
+    </button>
+
+  </form>
+
+  <!-- Doctor Directory -->
+
+  <h2>Doctor directory</h2>
+
+  <!-- Filter by Specialty -->
+  <select
+    [(ngModel)]="specialtyId"
+    (ngModelChange)="filter()"
+  >
+
+    <option [ngValue]="0">
+      All specialties
+    </option>
+
+    <option
+      *ngFor="let s of specialties"
+      [ngValue]="s.id"
+    >
+      {{ s.name }}
+    </option>
+
+  </select>
+
+  <!-- Empty Doctor List -->
+
+  <p *ngIf="!busy && doctors.length === 0">
+    No doctors available.
+  </p>
+
+  <!-- Doctor List -->
+
+  <article *ngFor="let d of doctors">
+
+    <strong>{{ d.fullName }}</strong>
+
+    <p>Qualification: {{ d.qualification }}</p>
+
+    <p>Specialty: {{ d.specialty?.name }}</p>
+
+    <p>Experience: {{ d.experienceYears }} years</p>
+
+    <p>Consultation fee: ₹{{ d.consultationFee }}</p>
+
+    <!-- Edit -->
+    <button
+      type="button"
+      (click)="setDoctor(d)"
+    >
+      Edit
+    </button>
+
+    <!-- Details -->
+    <button
+      type="button"
+      (click)="view('doctors/' + d.id)"
+    >
+      Details
+    </button>
+
+    <!-- Deactivate -->
+    <button
+      type="button"
+      class="danger"
+      (click)="remove('doctors/' + d.id)"
+    >
+      Deactivate
+    </button>
+
+  </article>
+
+</section>
+
+<!-- Doctor Details -->
+
+<section *ngIf="detail" class="panel">
+
+  <h2>Doctor Details</h2>
+
+  <p>ID: {{ detail.id }}</p>
+
+  <p>Name: {{ detail.fullName }}</p>
+
+  <p>Email: {{ detail.email }}</p>
+
+  <p>Phone: {{ detail.phone }}</p>
+
+  <p>Qualification: {{ detail.qualification }}</p>
+
+  <p>Experience: {{ detail.experienceYears }} years</p>
+
+  <p>Consultation fee: ₹{{ detail.consultationFee }}</p>
+
+  <p>Specialty: {{ detail.specialty?.name }}</p>
+
+  <button
+    type="button"
+    (click)="detail = null"
+  >
+    Close
+  </button>
+
+</section>
